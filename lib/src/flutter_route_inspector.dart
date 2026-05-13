@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'models/route_transition_event.dart';
 import 'route_history_store.dart';
@@ -22,6 +23,7 @@ class FlutterRouteInspector {
 
   static bool _initialized = false;
   static bool _showOverlay = false;
+  static bool _overlayUserDismissed = false;
   static bool _showScreenTimeOnOverlay = true;
   static OverlayEntry? _overlayEntry;
   static GlobalKey<NavigatorState> _navigatorKeyRef = _defaultNavigatorKey;
@@ -52,6 +54,9 @@ class FlutterRouteInspector {
   }) {
     WidgetsFlutterBinding.ensureInitialized();
     _showOverlay = showOverlay;
+    if (showOverlay) {
+      _overlayUserDismissed = false;
+    }
     _showScreenTimeOnOverlay = showScreenTimeOnOverlay;
     _debugPrintLogs = debugPrintLogs;
     _onLog = onLog;
@@ -152,13 +157,21 @@ class FlutterRouteInspector {
 
   /// Attempts to attach the overlay after the navigator exists.
   static void refreshOverlay() {
+    if (!_initialized || !_showOverlay || _overlayUserDismissed) return;
+    _tryInstallOverlay();
+  }
+
+  /// Shows the HUD again after the user hid it with drag-to-remove.
+  static void presentOverlay() {
     if (!_initialized || !_showOverlay) return;
+    _overlayUserDismissed = false;
     _tryInstallOverlay();
   }
 
   static void _tryInstallOverlay() {
     final overlay = _navigatorKeyRef.currentState?.overlay;
     if (overlay == null) return;
+    if (_overlayUserDismissed) return;
 
     if (_overlayEntry != null) {
       if (_overlayEntry!.mounted) return;
@@ -172,11 +185,25 @@ class FlutterRouteInspector {
             RouteInspectorOverlay(
               store: _store,
               showScreenTimeOnOverlay: _showScreenTimeOnOverlay,
-              onExport: () {
-                final text = exportLogsAsText();
-                _emitLog('[EXPORT]\n$text');
+              onExport: () async {
+                try {
+                  final text = exportLogsAsText();
+                  await Clipboard.setData(ClipboardData(text: text));
+                  _emitLog(
+                    '[EXPORT] Copied ${text.length} characters to clipboard '
+                    '(plain text).',
+                  );
+                  return true;
+                } catch (e, st) {
+                  _emitLog('[EXPORT] Clipboard failed: $e');
+                  FlutterError.reportError(
+                    FlutterErrorDetails(exception: e, stack: st),
+                  );
+                  return false;
+                }
               },
               onClear: clearLogs,
+              onUserDismissOverlay: _userDismissOverlayHud,
             ),
           ],
         );
@@ -189,6 +216,17 @@ class FlutterRouteInspector {
   static void disposeOverlay() {
     _overlayEntry?.remove();
     _overlayEntry = null;
+    _overlayUserDismissed = false;
     RouteInspectorNavigatorObserver.postNavigationHook = null;
+  }
+
+  static void _userDismissOverlayHud() {
+    _overlayUserDismissed = true;
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+    _emitLog(
+      '[ROUTE INSPECTOR] Overlay hidden. Call FlutterRouteInspector.presentOverlay() '
+      'to show it again.',
+    );
   }
 }

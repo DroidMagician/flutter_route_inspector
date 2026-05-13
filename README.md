@@ -114,6 +114,18 @@ name only.
 list only**. Console lines and `exportLogsAsText()` / `exportLogsAsJsonLines()`
 are unchanged so you can still collect timings elsewhere.
 
+## Overlay: collapsed title, bounds, hide gesture
+
+- **Collapsed** header shows the **current route** and **tab** (if set) instead of
+  the static “Route Inspector” label so the bubble stays informative when minimized.
+- The bubble **cannot be dragged off-screen**; it stays within the window (with
+  safe-area margins).
+- **Long-press** the bubble: a dimmed scrim and a **bottom strip** appear (similar
+  in spirit to chat-head “remove” targets). **Drag the bubble into that strip** and
+  release to hide the overlay. Tap the scrim to cancel.
+- After hiding, call **`FlutterRouteInspector.presentOverlay()`** to attach the HUD
+  again (navigation logging continues either way).
+
 ## Route naming fallbacks
 
 Named routes are preferred. Otherwise labels are derived from:
@@ -128,6 +140,12 @@ widget type without extra instrumentation — give routes explicit `RouteSetting
 names in debug builds when you need stable analytics IDs.
 
 ## Logging & export
+
+The overlay **Export** button copies the current plain-text log to the **clipboard**,
+shows a **teal banner on the HUD** (“Copied to clipboard” or “Could not copy”) for
+about **2.5 seconds**, and prints a short confirmation to the log callback /
+`debugPrint`. **Clear** wipes the in-memory timeline. **Tap the header** (title bar)
+to expand or collapse; **drag** the header to move the bubble.
 
 Console output includes lines such as:
 
@@ -145,11 +163,6 @@ final jsonl = FlutterRouteInspector.exportLogsAsJsonLines();
 
 Drive custom UI from `FlutterRouteInspector.debugStore` (`Listenable`).
 
-## Additional information
-
-Replace the placeholder `homepage` / `repository` URLs in `pubspec.yaml` before
-publishing. Run `dart pub publish --dry-run` and `flutter analyze` prior to
-uploading to [pub.dev](https://pub.dev).
 
 See the `example/` app for a minimal runnable integration.
 
