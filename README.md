@@ -5,6 +5,24 @@ optionally show a draggable overlay, and get route intelligence **without**
 migrating routing code. Use it in debug builds, QA, or demos to see what your
 navigator is doing in real time.
 
+## Screenshots
+
+Optional **floating overlay** with recent route transitions (animated):
+
+![Route inspector overlay](assets/route_overlay.gif)
+
+**Collapsed** HUD: current route and optional tab in the header bar.
+
+![Collapsed floating overlay](assets/collapsed_floating.png)
+
+**Route history** with a duplicate-push hint when the same label is stacked twice.
+
+![Route history with duplicate route warning](assets/route_history_with_duplicate_route.png)
+
+**Dismiss** the overlay: long-press, then drag the bubble into the bottom strip.
+
+![Drag to dismiss overlay](assets/drag_to_dismiss.png)
+
 ## Why use it?
 
 - **Zero router lock-in** — works wherever a Flutter `Navigator` runs (Material,
