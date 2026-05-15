@@ -26,6 +26,12 @@ class RouteInspectorNavigatorObserver extends NavigatorObserver {
 
   final List<Route<dynamic>> _stack = [];
 
+  BuildContext? _hostContextFor(Route<dynamic> route) =>
+      route.navigator?.context ?? navigatorKey?.currentContext;
+
+  String _label(Route<dynamic> route) =>
+      resolver.resolve(route, _hostContextFor(route));
+
   void _schedule(void Function() fn) {
     WidgetsBinding.instance.addPostFrameCallback((_) => fn());
   }
@@ -39,7 +45,7 @@ class RouteInspectorNavigatorObserver extends NavigatorObserver {
 
   void _flushTopChanged() {
     final top = _stack.isEmpty ? null : _stack.last;
-    store.setCurrentTop(top == null ? null : resolver.resolve(top));
+    store.setCurrentTop(top == null ? null : _label(top));
   }
 
   @override
@@ -48,18 +54,18 @@ class RouteInspectorNavigatorObserver extends NavigatorObserver {
     void handle() {
       if (!_shouldHandle(route)) return;
       final now = DateTime.now();
-      final to = resolver.resolve(route);
-      final from = previousRoute != null ? resolver.resolve(previousRoute) : null;
+      final to = _label(route);
+      final from = previousRoute != null ? _label(previousRoute) : null;
       final previousTop = _stack.isEmpty ? null : _stack.last;
       final duplicate = previousTop != null &&
-          resolver.resolve(previousTop) == to &&
+          _label(previousTop) == to &&
           !identical(previousTop, route);
 
       if (previousTop != null) {
         final coveredMs = store.takeScreenTimeMs(previousTop, now);
         if (coveredMs != null) {
           onLog(
-            '[SCREEN TIME] ${resolver.resolve(previousTop)}: '
+            '[SCREEN TIME] ${_label(previousTop)}: '
             '${(coveredMs / 1000).toStringAsFixed(1)}s',
           );
         }
@@ -91,8 +97,8 @@ class RouteInspectorNavigatorObserver extends NavigatorObserver {
     void handle() {
       if (!_shouldHandle(route)) return;
       final now = DateTime.now();
-      final popped = resolver.resolve(route);
-      final backTo = previousRoute != null ? resolver.resolve(previousRoute) : null;
+      final popped = _label(route);
+      final backTo = previousRoute != null ? _label(previousRoute) : null;
 
       _stack.remove(route);
       final screenMs = store.takeScreenTimeMs(route, now);
@@ -132,10 +138,10 @@ class RouteInspectorNavigatorObserver extends NavigatorObserver {
       final event = RouteTransitionEvent(
         kind: RouteTransitionKind.remove,
         timestamp: now,
-        fromRouteLabel: resolver.resolve(route),
+        fromRouteLabel: _label(route),
         toRouteLabel: previousRoute != null
-            ? resolver.resolve(previousRoute)
-            : (_stack.isEmpty ? '(none)' : resolver.resolve(_stack.last)),
+            ? _label(previousRoute)
+            : (_stack.isEmpty ? '(none)' : _label(_stack.last)),
         routeHashCode: route.hashCode,
       );
       store.recordEvent(event);
@@ -157,8 +163,8 @@ class RouteInspectorNavigatorObserver extends NavigatorObserver {
       if (newRoute == null) return;
       if (!_shouldHandle(newRoute)) return;
       final now = DateTime.now();
-      final to = resolver.resolve(newRoute);
-      final from = oldRoute != null ? resolver.resolve(oldRoute) : null;
+      final to = _label(newRoute);
+      final from = oldRoute != null ? _label(oldRoute) : null;
 
       if (oldRoute != null) {
         final i = _stack.indexOf(oldRoute);

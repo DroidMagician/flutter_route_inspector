@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_route_inspector/flutter_route_inspector.dart';
 
+/// Widget type used to assert anonymous route labeling.
+class ZAnonymousProfileTestPage extends StatelessWidget {
+  const ZAnonymousProfileTestPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Placeholder();
+}
+
 void main() {
   group('RouteNameResolver', () {
     const resolver = RouteNameResolver();
@@ -14,11 +22,53 @@ void main() {
       expect(resolver.resolve(route), 'Home');
     });
 
-    test('falls back to runtime type for anonymous MaterialPageRoute', () {
+    test('without host context, anonymous MaterialPageRoute keeps route type', () {
       final route = MaterialPageRoute<void>(
         builder: (_) => const SizedBox(),
       );
       expect(resolver.resolve(route), contains('MaterialPageRoute'));
+    });
+
+    testWidgets('with host context, anonymous MaterialPageRoute uses page widget type', (
+      WidgetTester tester,
+    ) async {
+      late BuildContext host;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              host = c;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      final route = MaterialPageRoute<void>(
+        builder: (_) => const ZAnonymousProfileTestPage(),
+      );
+      expect(resolver.resolve(route, host), 'ZAnonymousProfileTestPage');
+    });
+
+    testWidgets('PageRouteBuilder uses pageBuilder root widget type', (
+      WidgetTester tester,
+    ) async {
+      late BuildContext host;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              host = c;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      final route = PageRouteBuilder<void>(
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return const ZAnonymousProfileTestPage();
+        },
+      );
+      expect(resolver.resolve(route, host), 'ZAnonymousProfileTestPage');
     });
 
     test('reads name-like keys from Map arguments', () {

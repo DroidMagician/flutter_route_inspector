@@ -173,9 +173,13 @@ class FlutterRouteInspector {
     if (overlay == null) return;
     if (_overlayUserDismissed) return;
 
+    // Keep at most one [OverlayEntry]. Do not use [OverlayEntry.mounted] to
+    // decide whether to insert again: it is false briefly right after
+    // [OverlayState.insert] (before the first build) and can stay false while
+    // the entry is still listed under an opaque route — both cases led to a
+    // second insert and two stacked HUDs.
     if (_overlayEntry != null) {
-      if (_overlayEntry!.mounted) return;
-      _overlayEntry = null;
+      return;
     }
 
     _overlayEntry = OverlayEntry(
