@@ -42,7 +42,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter_route_inspector: ^0.1.4
+  flutter_route_inspector: ^1.0.5
 ```
 
 Or:

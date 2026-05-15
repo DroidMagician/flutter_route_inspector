@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- README **Screenshots** section with package `assets/` for pub.dev.
+
 ## 0.1.4
 
 - After **Export**, a short **in-HUD banner** (“Copied to clipboard” / failure) shows
