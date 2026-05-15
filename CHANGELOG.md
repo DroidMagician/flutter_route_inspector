@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6
+
+- README **Screenshots** use absolute GitHub URLs (`raw/main` for inline images,
+  `blob/main` links for each asset) so graphics render on pub.dev and GitHub.
+
 ## 1.0.5
 
 - README **Screenshots** section with package `assets/` for pub.dev.

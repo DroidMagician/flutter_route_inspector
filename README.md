@@ -9,19 +9,21 @@ navigator is doing in real time.
 
 Optional **floating overlay** with recent route transitions (animated):
 
-![Route inspector overlay](assets/route_overlay.gif)
+![Route inspector overlay](https://github.com/DroidMagician/flutter_route_inspector/raw/main/assets/route_overlay.gif)
 
 **Collapsed** HUD: current route and optional tab in the header bar.
 
-![Collapsed floating overlay](assets/collapsed_floating.png)
+![Collapsed floating overlay](https://github.com/DroidMagician/flutter_route_inspector/raw/main/assets/collapsed_floating.png)
 
 **Route history** with a duplicate-push hint when the same label is stacked twice.
 
-![Route history with duplicate route warning](assets/route_history_with_duplicate_route.png)
+![Route history with duplicate route warning](https://github.com/DroidMagician/flutter_route_inspector/raw/main/assets/route_history_with_duplicate_route.png)
 
 **Dismiss** the overlay: long-press, then drag the bubble into the bottom strip.
 
-![Drag to dismiss overlay](assets/drag_to_dismiss.png)
+![Drag to dismiss overlay](https://github.com/DroidMagician/flutter_route_inspector/raw/main/assets/drag_to_dismiss.png)
+
+Asset files on GitHub: [route_overlay.gif](https://github.com/DroidMagician/flutter_route_inspector/blob/main/assets/route_overlay.gif) · [collapsed_floating.png](https://github.com/DroidMagician/flutter_route_inspector/blob/main/assets/collapsed_floating.png) · [route_history_with_duplicate_route.png](https://github.com/DroidMagician/flutter_route_inspector/blob/main/assets/route_history_with_duplicate_route.png) · [drag_to_dismiss.png](https://github.com/DroidMagician/flutter_route_inspector/blob/main/assets/drag_to_dismiss.png)
 
 ## Why use it?
 
@@ -42,7 +44,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter_route_inspector: ^1.0.5
+  flutter_route_inspector: ^1.0.6
 ```
 
 Or:

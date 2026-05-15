@@ -2,7 +2,7 @@ name: flutter_route_inspector
 description: >
   Universal navigation debugger: route timeline, screen time, duplicate-push hints,
   exports, and a draggable overlay. Works with Navigator 1/2, GetX, GoRouter, and AutoRoute.
-version: 1.0.5
+version: 1.0.6
 homepage: https://github.com/DroidMagician/flutter_route_inspector
 repository: https://github.com/DroidMagician/flutter_route_inspector
 issue_tracker: https://github.com/DroidMagician/flutter_route_inspector/issues
